@@ -49,7 +49,7 @@ namespace Politanism.Controls
             }
         }
 
-        private void Layout()
+        private void LayoutItems()
         {
             const int itemWidth = 46;
             const int itemHeight = 28;
@@ -68,7 +68,7 @@ namespace Politanism.Controls
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            Layout();
+            LayoutItems();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -78,7 +78,7 @@ namespace Politanism.Controls
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             Draw.Fill(g, ClientRectangle, Backdrop());
-            Layout();
+            LayoutItems();
 
             int total = 0;
             for (int i = 0; i < _items.Count; i++) total += 46;

@@ -22,8 +22,8 @@ namespace Politanism.Pages
         private readonly CodeEditor _editor;
         private readonly ConsoleView _console;
         private readonly ClientPanel _clients;
-        private readonly FlowLayoutPanel _scriptList;
-        private readonly TextBox _search;
+        private TextBox _search;
+        private FlowLayoutPanel _scriptList;
         private readonly TableLayoutPanel _grid;
         private readonly TableLayoutPanel _center;
         private readonly RowStyle _consoleRow;
