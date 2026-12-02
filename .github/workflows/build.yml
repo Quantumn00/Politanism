@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Build (Release, .NET Framework 4.8)
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build
+        run: msbuild Politanism.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal /nologo
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Politanism-Release
+          path: Politanism/bin/Release/
+          if-no-files-found: error
