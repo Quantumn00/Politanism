@@ -6,9 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
-    name: Build (Release, .NET Framework 4.8)
+    name: Build, run and capture (.NET Framework 4.8)
     runs-on: windows-latest
 
     steps:
@@ -20,9 +23,27 @@ jobs:
       - name: Build
         run: msbuild Politanism.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal /nologo
 
-      - name: Upload build
+      - name: Run the app and capture its window
+        shell: pwsh
+        run: ./tools/capture.ps1
+
+      - name: Upload build and screenshot
         uses: actions/upload-artifact@v4
         with:
           name: Politanism-Release
-          path: Politanism/bin/Release/
+          path: |
+            Politanism/bin/Release/
+            docs/preview.png
           if-no-files-found: error
+
+      - name: Commit the screenshot to the README
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip ci]')
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add docs/preview.png
+          if (git diff --cached --quiet) { Write-Host 'Screenshot unchanged.'; return }
+          git commit -m "Update UI preview [skip ci]"
+          git push
