@@ -7,7 +7,6 @@ $exe = Join-Path $PWD 'Politanism\bin\Release\Politanism.exe'
 if (-not (Test-Path $exe)) { throw "Build output missing: $exe" }
 
 New-Item -ItemType Directory -Force -Path 'docs' | Out-Null
-$out = Join-Path $PWD 'docs\preview.png'
 
 Add-Type -AssemblyName System.Drawing
 
@@ -31,45 +30,63 @@ public static class Win32Screen
 }
 '@
 
-Write-Host "Starting $exe"
-$proc = Start-Process -FilePath $exe -PassThru
-Start-Sleep -Seconds 4
+function Capture-Politanism {
+    param(
+        [string[]] $Arguments = @(),
+        [string] $OutFile
+    )
 
-$proc.Refresh()
-if ($proc.HasExited) {
-    throw "Politanism exited on startup with code $($proc.ExitCode) - it crashed before drawing anything."
-}
+    Write-Host "Starting $exe $($Arguments -join ' ')"
+    if ($Arguments.Count -gt 0) {
+        $proc = Start-Process -FilePath $exe -ArgumentList $Arguments -PassThru
+    }
+    else {
+        $proc = Start-Process -FilePath $exe -PassThru
+    }
 
-$hwnd = [IntPtr]::Zero
-for ($i = 0; $i -lt 30 -and $hwnd -eq [IntPtr]::Zero; $i++) {
-    Start-Sleep -Milliseconds 500
+    Start-Sleep -Seconds 4
+
     $proc.Refresh()
-    if ($proc.HasExited) { throw "Politanism exited while waiting for its window (code $($proc.ExitCode))." }
-    $hwnd = $proc.MainWindowHandle
+    if ($proc.HasExited) {
+        throw "Politanism exited on startup with code $($proc.ExitCode) - it crashed before drawing anything."
+    }
+
+    $hwnd = [IntPtr]::Zero
+    for ($i = 0; $i -lt 30 -and $hwnd -eq [IntPtr]::Zero; $i++) {
+        Start-Sleep -Milliseconds 500
+        $proc.Refresh()
+        if ($proc.HasExited) { throw "Politanism exited while waiting for its window (code $($proc.ExitCode))." }
+        $hwnd = $proc.MainWindowHandle
+    }
+
+    if ($hwnd -eq [IntPtr]::Zero) { throw 'Politanism started but never created a window.' }
+
+    [Win32Screen]::ShowWindow($hwnd, 5) | Out-Null
+    Start-Sleep -Seconds 3
+
+    $rect = New-Object Win32Screen+RECT
+    [Win32Screen]::GetWindowRect($hwnd, [ref]$rect) | Out-Null
+    $width = $rect.Right - $rect.Left
+    $height = $rect.Bottom - $rect.Top
+    if ($width -le 0 -or $height -le 0) { throw "Window reported no size ($width x $height)." }
+
+    $bitmap = New-Object System.Drawing.Bitmap $width, $height
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $hdc = $graphics.GetHdc()
+    $captured = [Win32Screen]::PrintWindow($hwnd, $hdc, 2)
+    $graphics.ReleaseHdc($hdc)
+    $graphics.Dispose()
+
+    if (-not $captured) { throw 'PrintWindow failed.' }
+
+    $bitmap.Save($OutFile, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bitmap.Dispose()
+
+    $proc.Kill()
+    $proc.Dispose()
+    Write-Host "Captured $width x $height to $OutFile"
 }
 
-if ($hwnd -eq [IntPtr]::Zero) { throw 'Politanism started but never created a window.' }
-
-[Win32Screen]::ShowWindow($hwnd, 5) | Out-Null
-Start-Sleep -Seconds 3
-
-$rect = New-Object Win32Screen+RECT
-[Win32Screen]::GetWindowRect($hwnd, [ref]$rect) | Out-Null
-$width = $rect.Right - $rect.Left
-$height = $rect.Bottom - $rect.Top
-if ($width -le 0 -or $height -le 0) { throw "Window reported no size ($width x $height)." }
-
-$bitmap = New-Object System.Drawing.Bitmap $width, $height
-$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-$hdc = $graphics.GetHdc()
-$captured = [Win32Screen]::PrintWindow($hwnd, $hdc, 2)
-$graphics.ReleaseHdc($hdc)
-$graphics.Dispose()
-
-if (-not $captured) { throw 'PrintWindow failed.' }
-
-$bitmap.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
-$bitmap.Dispose()
-
-$proc.Kill()
-Write-Host "Captured $width x $height to $out"
+Capture-Politanism -Arguments @() -OutFile (Join-Path $PWD 'docs\preview.png')
+Start-Sleep -Seconds 1
+Capture-Politanism -Arguments @('--page', 'editor') -OutFile (Join-Path $PWD 'docs\preview-editor.png')

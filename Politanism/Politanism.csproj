@@ -45,6 +45,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="MainForm.cs" />
     <Compile Include="Core\AppInfo.cs" />
+    <Compile Include="Core\StartupOptions.cs" />
     <Compile Include="Core\Theme.cs" />
     <Compile Include="Core\Settings.cs" />
     <Compile Include="Core\Native.cs" />

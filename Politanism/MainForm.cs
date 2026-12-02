@@ -33,10 +33,18 @@ namespace Politanism
 
         private Control _current;
         private bool _navigating;
+        private readonly StartupOptions _startup;
 
-        public MainForm()
+        public MainForm() : this(null)
         {
+        }
+
+        public MainForm(StartupOptions startup)
+        {
+            _startup = startup ?? new StartupOptions();
+
             _settings = Settings.Load();
+            if (!string.IsNullOrEmpty(_startup.Theme)) _settings.ThemeName = _startup.Theme;
             Settings.Current = _settings;
             ThemeManager.Apply(_settings.ThemeName, _settings.AccentHex);
 
@@ -70,7 +78,7 @@ namespace Politanism
 
             ThemeManager.Changed += HandleThemeChanged;
 
-            Navigate(0);
+            Navigate(_startup.Page);
             ApplyChrome();
             TopMost = _settings.AlwaysOnTop;
 

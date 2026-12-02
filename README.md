@@ -1,5 +1,9 @@
 # Politanism
 
+![Politanism home](docs/preview.png)
+
+![Politanism editor](docs/preview-editor.png)
+
 A Roblox executor **interface** for Windows, written in C# on .NET Framework 4.8 with WinForms.
 Dark, borderless, VS Code-ish: script sidebar, document tabs, Lua editor with colouring and line
 numbers, console underneath, client panel on the right, and a Settings page that repaints the whole
@@ -57,6 +61,9 @@ Layout knobs:
 
 Preferences live in `%APPDATA%\Politanism\settings.ini` as plain `key=value` lines, and scripts open
 from `%APPDATA%\Politanism\scripts`. Both folders are reachable from the Settings page.
+
+Command line: `Politanism.exe --page editor --theme sakura` opens straight on a page with a theme
+for that run only (handy for shortcuts; the CI screenshot uses it).
 
 Keys: `Ctrl+N` new · `Ctrl+O` open · `Ctrl+S` save · `Ctrl+Shift+S` save as · `Ctrl+Enter`/`F5` run ·
 `Ctrl+W` close tab · `Ctrl+Tab` next tab · `Ctrl+1..4` pages.
