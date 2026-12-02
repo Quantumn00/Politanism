@@ -14,6 +14,15 @@ msbuild Politanism.sln /p:Configuration=Release
 The exe lands in `Politanism\bin\Release\Politanism.exe`. Only .NET Framework 4.8 and Windows are
 needed; nothing else is downloaded.
 
+### Why the Visual Studio designer looks blank
+
+There is no `.Designer.cs` file. Every control in this shell is built in code (that is the only
+practical way to paint rounded buttons, a title-bar pill and a syntax-coloured editor), so opening
+`MainForm.cs` in the WinForms designer shows an empty grey surface — that is expected, not a bug.
+Press **F5** (or Ctrl+F5) to actually run it; the window is drawn when the program starts. If you hit
+build errors, `.github/workflows/build.yml` is the exact MSBuild command CI uses, and the Actions tab
+shows the compiler output.
+
 ## What it does
 
 - **Four pages** in the title bar: Home, Editor, Console, Settings. Switch with the pill, with
