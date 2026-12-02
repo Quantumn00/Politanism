@@ -77,11 +77,11 @@ namespace Politanism.Controls
             _counter.TextAlign = ContentAlignment.MiddleRight;
             header.Controls.Add(_counter);
 
-            Panel filterHost = new Panel();
+            ThemedPanel filterHost = new ThemedPanel();
+            filterHost.Surface = Surface.PanelAlt;
             filterHost.Dock = DockStyle.Right;
             filterHost.Width = 170;
             filterHost.Padding = new Padding(8, 6, 10, 6);
-            filterHost.BackColor = Color.Transparent;
 
             _filter = new TextBox();
             _filter.BorderStyle = BorderStyle.None;

@@ -270,7 +270,7 @@ namespace Politanism.Pages
 
             FlowLayoutPanel left = new FlowLayoutPanel();
             left.Dock = DockStyle.Left;
-            left.Width = 440;
+            left.Width = 392;
             left.Padding = new Padding(10, 8, 0, 0);
             left.WrapContents = false;
             left.BackColor = Color.Transparent;
@@ -279,8 +279,9 @@ namespace Politanism.Pages
             run.Text = "Run";
             run.Icon = IconKind.Play;
             run.Style = ButtonStyle.Primary;
-            run.Size = new Size(88, 30);
-            run.Margin = new Padding(0, 0, 6, 0);
+            run.Compact = true;
+            run.Size = new Size(74, 30);
+            run.Margin = new Padding(0, 0, 4, 0);
             run.Click += delegate { ExecuteActive(); };
             left.Controls.Add(run);
 
@@ -289,8 +290,8 @@ namespace Politanism.Pages
             clear.Icon = IconKind.Trash;
             clear.Style = ButtonStyle.Ghost;
             clear.Compact = true;
-            clear.Size = new Size(78, 30);
-            clear.Margin = new Padding(0, 0, 6, 0);
+            clear.Size = new Size(72, 30);
+            clear.Margin = new Padding(0, 0, 4, 0);
             clear.Click += delegate { _editor.Code = string.Empty; };
             left.Controls.Add(clear);
 
@@ -299,8 +300,8 @@ namespace Politanism.Pages
             open.Icon = IconKind.Folder;
             open.Style = ButtonStyle.Ghost;
             open.Compact = true;
-            open.Size = new Size(78, 30);
-            open.Margin = new Padding(0, 0, 6, 0);
+            open.Size = new Size(70, 30);
+            open.Margin = new Padding(0, 0, 4, 0);
             open.Click += delegate { OpenFile(); };
             left.Controls.Add(open);
 
@@ -309,8 +310,8 @@ namespace Politanism.Pages
             save.Icon = IconKind.Save;
             save.Style = ButtonStyle.Ghost;
             save.Compact = true;
-            save.Size = new Size(78, 30);
-            save.Margin = new Padding(0, 0, 6, 0);
+            save.Size = new Size(70, 30);
+            save.Margin = new Padding(0, 0, 4, 0);
             save.Click += delegate { SaveActive(false); };
             left.Controls.Add(save);
 
@@ -319,7 +320,7 @@ namespace Politanism.Pages
             inject.Icon = IconKind.Bolt;
             inject.Style = ButtonStyle.Outline;
             inject.Compact = true;
-            inject.Size = new Size(84, 30);
+            inject.Size = new Size(78, 30);
             inject.Margin = new Padding(0);
             inject.Click += delegate
             {
@@ -330,33 +331,32 @@ namespace Politanism.Pages
 
             FlowLayoutPanel right = new FlowLayoutPanel();
             right.Dock = DockStyle.Right;
-            right.Width = 220;
+            right.Width = 84;
             right.Padding = new Padding(0, 8, 10, 0);
             right.WrapContents = false;
             right.FlowDirection = FlowDirection.RightToLeft;
             right.BackColor = Color.Transparent;
 
+            ToolTip tips = new ToolTip();
+
             UiButton clientsToggle = new UiButton();
-            clientsToggle.Text = "Clients";
             clientsToggle.Icon = IconKind.User;
             clientsToggle.Style = ButtonStyle.Ghost;
-            clientsToggle.Compact = true;
-            clientsToggle.Size = new Size(88, 30);
-            clientsToggle.Margin = new Padding(6, 0, 0, 0);
+            clientsToggle.Size = new Size(32, 30);
+            clientsToggle.Margin = new Padding(4, 0, 0, 0);
             clientsToggle.Click += delegate
             {
                 _settings.ShowClients = !_settings.ShowClients;
                 _settings.Save();
                 SetClientsVisible(_settings.ShowClients);
             };
+            tips.SetToolTip(clientsToggle, "Show or hide the client panel");
             right.Controls.Add(clientsToggle);
 
             UiButton consoleToggle = new UiButton();
-            consoleToggle.Text = "Console";
             consoleToggle.Icon = IconKind.Terminal;
             consoleToggle.Style = ButtonStyle.Ghost;
-            consoleToggle.Compact = true;
-            consoleToggle.Size = new Size(92, 30);
+            consoleToggle.Size = new Size(32, 30);
             consoleToggle.Margin = new Padding(0);
             consoleToggle.Click += delegate
             {
@@ -364,6 +364,8 @@ namespace Politanism.Pages
                 _settings.Save();
                 SetConsoleVisible(_settings.ShowConsole);
             };
+            tips.SetToolTip(consoleToggle, "Show or hide the console");
+
             right.Controls.Add(consoleToggle);
 
             bar.Controls.Add(right);
