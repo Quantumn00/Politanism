@@ -1,0 +1,18 @@
+# Visual Studio / MSBuild
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.cache
+*.pdb
+*.log
+
+# ReSharper / Rider
+_ReSharper*/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
